@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../OEL.Tests/OEL.Tests.csproj" />
+  <Project Path="OEL/OEL.csproj" />
+</Solution>
