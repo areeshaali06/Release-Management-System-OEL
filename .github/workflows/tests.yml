@@ -15,27 +15,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
 
       - name: Build solution
-        run: msbuild OEL.sln /p:Configuration=Release
+        run: dotnet build OEL.slnx --configuration Release
 
       - name: Run unit tests
-        shell: pwsh
-        run: |
-          $testFile = Get-ChildItem -Path . -Filter OEL.Tests.dll -Recurse |
-            Select-Object -First 1
-
-          if ($null -eq $testFile) {
-            throw "Test assembly not found."
-          }
-
-          $vstest = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio" -Filter vstest.console.exe -Recurse |
-            Select-Object -First 1
-
-          if ($null -eq $vstest) {
-            throw "VSTest executable not found."
-          }
-
-          & $vstest.FullName $testFile.FullName
+        run: dotnet test OEL.slnx --configuration Release --no-build
