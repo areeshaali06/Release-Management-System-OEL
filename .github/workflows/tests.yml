@@ -18,20 +18,24 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Setup VSTest
-        uses: microsoft/setup-vstest@v1
-
       - name: Build solution
         run: msbuild OEL.sln /p:Configuration=Release
 
       - name: Run unit tests
+        shell: pwsh
         run: |
           $testFile = Get-ChildItem -Path . -Filter OEL.Tests.dll -Recurse |
-            Where-Object { $_.FullName -like "*Release*" } |
             Select-Object -First 1
 
           if ($null -eq $testFile) {
             throw "Test assembly not found."
           }
 
-          vstest.console.exe $testFile.FullName
+          $vstest = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio" -Filter vstest.console.exe -Recurse |
+            Select-Object -First 1
+
+          if ($null -eq $vstest) {
+            throw "VSTest executable not found."
+          }
+
+          & $vstest.FullName $testFile.FullName
