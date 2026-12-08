@@ -1,0 +1,37 @@
+
+name: Release Management Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup VSTest
+        uses: microsoft/setup-vstest@v1
+
+      - name: Build solution
+        run: msbuild OEL.sln /p:Configuration=Release
+
+      - name: Run unit tests
+        run: |
+          $testFile = Get-ChildItem -Path . -Filter OEL.Tests.dll -Recurse |
+            Where-Object { $_.FullName -like "*Release*" } |
+            Select-Object -First 1
+
+          if ($null -eq $testFile) {
+            throw "Test assembly not found."
+          }
+
+          vstest.console.exe $testFile.FullName
