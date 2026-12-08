@@ -3,9 +3,12 @@ name: Release Management Tests
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
+
   pull_request:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
   build-and-test:
@@ -21,7 +24,7 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Build solution
-        run: dotnet build OEL.slnx --configuration Release
+        run: dotnet build OEL/OEL.slnx --configuration Release
 
       - name: Run unit tests
-        run: dotnet test OEL.slnx --configuration Release --no-build
+        run: dotnet test OEL/OEL.slnx --configuration Release --no-build
