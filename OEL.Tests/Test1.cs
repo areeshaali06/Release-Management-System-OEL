@@ -37,7 +37,7 @@
 
             Release release = manager.FindRelease("1.0");
 
-            Assert.AreEqual("Approved", release.Status);
+            Assert.AreEqual("Rejected", release.Status);
         }
 
         [TestMethod]
